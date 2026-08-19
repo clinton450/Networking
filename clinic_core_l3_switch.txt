@@ -1,0 +1,78 @@
+! ==========================================
+! PROJECT: HOSPITAL HEALTHCARE CLINIC CORE
+! DEVICE: CLINIC-CORE-SW (CISCO 3560 MULTILAYER)
+! IMPLEMENTATION: HARDWARE INTER-VLAN ROUTING
+! ==========================================
+enable
+configure terminal
+
+! 1. DEVICE LOGIC & ROUTING ENGINE ENFORCEMENT
+hostname Clinic-CORE-SW
+ip routing
+
+! 2. PROVISIONING COMPLIANT SEGMENTED VLANS
+vlan 10
+ name Patient_WiFi
+exit
+vlan 20
+ name Medical_Staff
+exit
+vlan 30
+ name Lab_Equipment
+exit
+vlan 40
+ name Clinic_Admin
+exit
+
+! 3. ACCESS PORTS FOR CLINICAL ENDPOINTS
+interface fastEthernet 0/5
+ description DEPLOYMENT_PATIENT_WIFI_HOST
+ switchport mode access
+ switchport access vlan 10
+exit
+
+interface fastEthernet 0/10
+ description DEPLOYMENT_ELECTRONIC_HEALTH_RECORDS_PC
+ switchport mode access
+ switchport access vlan 20
+exit
+
+interface fastEthernet 0/15
+ description DEPLOYMENT_LAB_MRI_SCANNER
+ switchport mode access
+ switchport access vlan 30
+exit
+
+interface fastEthernet 0/20
+ description DEPLOYMENT_BILLING_ADMIN_PC
+ switchport mode access
+ switchport access vlan 40
+exit
+
+! 4. SWITCHED VIRTUAL INTERFACES (HARDWARE GATEWAYS)
+interface vlan 10
+ description GATEWAY_PATIENT_SUBNET_POOL
+ ip address 10.0.0.1 255.255.255.128
+ no shutdown
+exit
+
+interface vlan 20
+ description GATEWAY_MEDICAL_STAFF_SUBNET_POOL
+ ip address 10.0.0.129 255.255.255.192
+ no shutdown
+exit
+
+interface vlan 30
+ description GATEWAY_LAB_EQUIPMENT_SUBNET_POOL
+ ip address 10.0.0.193 255.255.255.224
+ no shutdown
+exit
+
+interface vlan 40
+ description GATEWAY_CLINIC_ADMIN_SUBNET_POOL
+ ip address 10.0.0.225 255.255.255.240
+ no shutdown
+exit
+
+end
+write

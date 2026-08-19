@@ -1,0 +1,62 @@
+! ==========================================
+! PROJECT: SECURE MULTI-DEPARTMENT RETAIL LAN
+! DEVICE: BR1-SWITCH (CISCO 2960)
+! IMPLEMENTATION: LAYER 2 HARDENING & VLSM
+! ==========================================
+enable
+configure terminal
+
+! 1. BASE SYSTEM MANAGEMENT & CRYPTO HARDENING
+hostname BR1-Switch
+enable secret GlobalAdminSecure99
+username BranchManager secret LocalPassStaff77
+ip domain-name branch.corp
+crypto key generate rsa
+1024
+ip ssh version 2
+
+! 2. SECURING VIRTUAL TERMINAL (VTY) ACCESS LINES
+line vty 0 15
+ transport input ssh
+ login local
+exit
+
+! 3. PROVISIONING SEGMENTED DEPARTMENTAL VLANS
+vlan 100
+ name POS_Terminals
+exit
+vlan 200
+ name Staff_Office
+exit
+vlan 300
+ name IP_Cameras
+exit
+
+! 4. PORT MANAGEMENT & BOUNDARY ASSIGNMENTS
+interface fastEthernet 0/5
+ description ENDPOINT_POS_TERMINAL
+ switchport mode access
+ switchport access vlan 100
+exit
+
+interface fastEthernet 0/10
+ description ENDPOINT_STAFF_OFFICE_PC
+ switchport mode access
+ switchport access vlan 200
+exit
+
+interface fastEthernet 0/15
+ description ENDPOINT_SECURITY_IP_CAMERA
+ switchport mode access
+ switchport access vlan 300
+exit
+
+! 5. LOGICAL MANAGEMENT INTERFACE ASSIGNMENT
+interface vlan 200
+ description SWITCH_MANAGEMENT_IP_STAFF_ZONE
+ ip address 192.168.50.94 255.255.255.224
+ no shutdown
+exit
+
+end
+write
